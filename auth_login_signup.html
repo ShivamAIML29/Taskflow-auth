@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0f1117;--surface:#181c24;--surface2:#1e2330;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.16);
+  --text:#eef0f6;--muted:#8892a4;--hint:#5a6478;
+  --accent:#6c8ef5;--accent2:#a78bfa;
+  --success:#34d399;--danger:#f87171;--warning:#fbbf24;
+  --font:'DM Sans',sans-serif;--radius:10px;--radius-sm:7px;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.shell{width:100%;max-width:420px;}
+
+.brand{text-align:center;margin-bottom:32px;}
+.brand-logo{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;background:var(--accent);border-radius:12px;font-size:22px;font-weight:700;color:#fff;margin-bottom:12px;}
+.brand-name{font-size:22px;font-weight:600;letter-spacing:-0.5px;}
+.brand-name b{color:var(--accent);}
+.brand-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:32px;}
+
+.tab-row{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;margin-bottom:28px;gap:4px;}
+.tab{flex:1;text-align:center;padding:9px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:all 0.18s;border:none;background:none;font-family:var(--font);}
+.tab.active{background:var(--surface);color:var(--text);border:1px solid var(--border2);}
+
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px;}
+.input-wrap{position:relative;}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;color:var(--text);font-family:var(--font);font-size:14px;outline:none;transition:border-color 0.15s;}
+.form-input:focus{border-color:var(--accent);}
+.form-input.error{border-color:var(--danger);}
+.form-input.success{border-color:var(--success);}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px;}
+
+.err-msg{font-size:12px;color:var(--danger);margin-top:5px;display:none;}
+.err-msg.show{display:block;}
+
+.strength-bar{height:3px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden;}
+.strength-fill{height:100%;border-radius:2px;transition:width 0.3s,background 0.3s;}
+.strength-label{font-size:11px;color:var(--muted);margin-top:4px;}
+
+.name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--hint);font-size:12px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.btn{width:100%;padding:12px;border-radius:var(--radius-sm);border:none;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:500;transition:all 0.15s;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#5a7de8;}
+.btn-primary:active{transform:scale(0.98);}
+.btn-primary:disabled{background:var(--hint);cursor:not-allowed;}
+.btn-social{background:var(--surface2);color:var(--text);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;}
+.btn-social:hover{background:rgba(255,255,255,0.06);}
+
+.forgot{display:block;text-align:right;font-size:12px;color:var(--accent);cursor:pointer;margin-top:6px;margin-bottom:0;}
+.forgot:hover{text-decoration:underline;}
+
+.terms{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.5;}
+.terms a{color:var(--accent);cursor:pointer;}
+
+.checkbox-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;}
+.checkbox-row input[type=checkbox]{width:15px;height:15px;margin-top:2px;accent-color:var(--accent);flex-shrink:0;cursor:pointer;}
+.checkbox-row label{font-size:13px;color:var(--muted);cursor:pointer;}
+.checkbox-row label a{color:var(--accent);}
+
+.toast{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;margin-top:20px;display:none;align-items:center;gap:10px;}
+.toast.show{display:flex;}
+.toast.success-toast{border-color:rgba(52,211,153,0.4);}
+.toast.error-toast{border-color:rgba(248,113,113,0.4);}
+
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.success-screen{text-align:center;padding:20px 0;display:none;}
+.success-icon{width:56px;height:56px;background:rgba(52,211,153,0.15);border:1.5px solid var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 16px;color:var(--success);}
+.success-title{font-size:18px;font-weight:600;margin-bottom:8px;}
+.success-sub{font-size:13px;color:var(--muted);line-height:1.6;}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brand">
+    <div class="brand-logo">T</div>
+    <div class="brand-name">Task<b>Flow</b></div>
+    <div class="brand-sub">Your workspace, organized.</div>
+  </div>
+
+  <div class="card">
+    <div id="auth-forms">
+      <div class="tab-row">
+        <button class="tab active" id="tab-login" onclick="switchTab('login')">Sign in</button>
+        <button class="tab" id="tab-signup" onclick="switchTab('signup')">Create account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="form-login">
+        <button class="btn btn-social" onclick="socialAuth('Google')">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M5.27 9.76A7.08 7.08 0 0 1 12 4.9c1.76 0 3.35.65 4.57 1.7L19.9 3.3A11.8 11.8 0 0 0 12 .5C8.44.5 5.33 2.4 3.5 5.28l1.77 4.48z"/><path fill="#34A853" d="M16.04 18.01A7.03 7.03 0 0 1 12 19.1c-2.93 0-5.44-1.79-6.56-4.35L3.5 19.22C5.33 22.1 8.44 24 12 24c2.93 0 5.68-1.03 7.75-2.88l-3.71-3.11z"/><path fill="#4285F4" d="M19.75 21.12A11.85 11.85 0 0 0 23.5 12c0-.7-.07-1.38-.2-2.04H12v4.59h6.46a5.56 5.56 0 0 1-2.42 3.57l3.71 3z"/><path fill="#FBBC05" d="M5.44 14.75A7.1 7.1 0 0 1 4.9 12c0-.96.17-1.89.48-2.76L3.5 4.78A11.9 11.9 0 0 0 .5 12c0 1.92.45 3.73 1.25 5.34l3.69-2.59z"/></svg>
+          Continue with Google
+        </button>
+        <button class="btn btn-social" onclick="socialAuth('GitHub')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--text)"><path d="M12 .3a12 12 0 0 0-3.79 23.4c.6.1.82-.26.82-.58v-2.17c-3.34.73-4.04-1.6-4.04-1.6-.55-1.38-1.34-1.75-1.34-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.9 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3z"/></svg>
+          Continue with GitHub
+        </button>
+        <div class="divider">or sign in with email</div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="l-email" placeholder="you@example.com" oninput="clearErr('l-email','l-email-err')"/>
+          <div class="err-msg" id="l-email-err">Please enter a valid email address.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <input class="form-input" type="password" id="l-pass" placeholder="Your password" oninput="clearErr('l-pass','l-pass-err')" onkeydown="if(event.key==='Enter')doLogin()"/>
+            <button class="eye-btn" onclick="togglePass('l-pass',this)">👁</button>
+          </div>
+          <div class="err-msg" id="l-pass-err">Incorrect password.</div>
+          <span class="forgot" onclick="showForgot()">Forgot password?</span>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="l-remember" checked/>
+          <label for="l-remember">Keep me signed in for 30 days</label>
+        </div>
+        <button class="btn btn-primary" id="login-btn" onclick="doLogin()">Sign in</button>
+        <div class="toast" id="login-toast"></div>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="form-signup" class="hidden">
+        <button class="btn btn-social" onclick="socialAuth('Google')">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M5.27 9.76A7.08 7.08 0 0 1 12 4.9c1.76 0 3.35.65 4.57 1.7L19.9 3.3A11.8 11.8 0 0 0 12 .5C8.44.5 5.33 2.4 3.5 5.28l1.77 4.48z"/><path fill="#34A853" d="M16.04 18.01A7.03 7.03 0 0 1 12 19.1c-2.93 0-5.44-1.79-6.56-4.35L3.5 19.22C5.33 22.1 8.44 24 12 24c2.93 0 5.68-1.03 7.75-2.88l-3.71-3.11z"/><path fill="#4285F4" d="M19.75 21.12A11.85 11.85 0 0 0 23.5 12c0-.7-.07-1.38-.2-2.04H12v4.59h6.46a5.56 5.56 0 0 1-2.42 3.57l3.71 3z"/><path fill="#FBBC05" d="M5.44 14.75A7.1 7.1 0 0 1 4.9 12c0-.96.17-1.89.48-2.76L3.5 4.78A11.9 11.9 0 0 0 .5 12c0 1.92.45 3.73 1.25 5.34l3.69-2.59z"/></svg>
+          Sign up with Google
+        </button>
+        <div class="divider">or use your email</div>
+        <div class="name-row">
+          <div class="form-group">
+            <label class="form-label">First name</label>
+            <input class="form-input" type="text" id="s-fname" placeholder="Jordan" oninput="clearErr('s-fname','s-fname-err')"/>
+            <div class="err-msg" id="s-fname-err">Required.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last name</label>
+            <input class="form-input" type="text" id="s-lname" placeholder="Dev" oninput="clearErr('s-lname','s-lname-err')"/>
+            <div class="err-msg" id="s-lname-err">Required.</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="s-email" placeholder="you@example.com" oninput="clearErr('s-email','s-email-err')"/>
+          <div class="err-msg" id="s-email-err">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <input class="form-input" type="password" id="s-pass" placeholder="Create a strong password" oninput="checkStrength(this.value);clearErr('s-pass','s-pass-err')"/>
+            <button class="eye-btn" onclick="togglePass('s-pass',this)">👁</button>
+          </div>
+          <div class="err-msg" id="s-pass-err">Password must be at least 8 characters.</div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill" style="width:0;"></div></div>
+          <div class="strength-label" id="strength-label"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm password</label>
+          <div class="input-wrap">
+            <input class="form-input" type="password" id="s-confirm" placeholder="Repeat password" oninput="clearErr('s-confirm','s-confirm-err')"/>
+            <button class="eye-btn" onclick="togglePass('s-confirm',this)">👁</button>
+          </div>
+          <div class="err-msg" id="s-confirm-err">Passwords do not match.</div>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="s-terms"/>
+          <label for="s-terms">I agree to the <a>Terms of Service</a> and <a>Privacy Policy</a></label>
+        </div>
+        <button class="btn btn-primary" id="signup-btn" onclick="doSignup()">Create account</button>
+        <div class="toast" id="signup-toast"></div>
+      </div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">✓</div>
+      <div class="success-title" id="success-title">Welcome back!</div>
+      <div class="success-sub" id="success-sub">You're signed in. Redirecting to your dashboard…</div>
+      <div style="margin-top:24px;">
+        <button class="btn btn-primary" onclick="resetToAuth()" style="max-width:200px;margin:0 auto;display:block;">Go to dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="terms" style="margin-top:16px;">
+    Protected by 256-bit encryption &nbsp;·&nbsp; <a style="color:var(--accent);cursor:pointer;">Privacy Policy</a>
+  </div>
+</div>
+
+<script>
+const DEMO_USER = { email: 'demo@taskflow.app', password: 'Demo1234!', name: 'Jordan Dev' };
+
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('form-signup').classList.toggle('hidden', tab !== 'signup');
+}
+
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.style.opacity = inp.type === 'text' ? '1' : '0.5';
+}
+
+function clearErr(inputId, errId) {
+  document.getElementById(inputId).classList.remove('error');
+  document.getElementById(errId).classList.remove('show');
+}
+
+function showErr(inputId, errId) {
+  document.getElementById(inputId).classList.add('error');
+  document.getElementById(errId).classList.add('show');
+}
+
+function showToast(id, msg, type) {
+  const el = document.getElementById(id);
+  el.className = 'toast show ' + (type === 'error' ? 'error-toast' : 'success-toast');
+  el.innerHTML = `<span style="color:${type==='error'?'var(--danger)':'var(--success)'};font-size:16px;">${type==='error'?'✕':'✓'}</span> ${msg}`;
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function checkStrength(val) {
+  const fill = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  if (!val) { fill.style.width='0'; label.textContent=''; return; }
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [
+    { w:'15%', color:'var(--danger)', text:'Too weak' },
+    { w:'35%', color:'var(--warning)', text:'Weak' },
+    { w:'60%', color:'var(--warning)', text:'Fair' },
+    { w:'80%', color:'var(--success)', text:'Good' },
+    { w:'100%', color:'var(--success)', text:'Strong' },
+  ];
+  const l = levels[score] || levels[0];
+  fill.style.width = l.w;
+  fill.style.background = l.color;
+  label.textContent = l.text;
+  label.style.color = l.color;
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = loading;
+  btn.innerHTML = loading ? '<span class="loader"></span>' : (btnId === 'login-btn' ? 'Sign in' : 'Create account');
+}
+
+function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  let valid = true;
+  if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) { showErr('l-email','l-email-err'); valid=false; }
+  if (!pass) { showErr('l-pass','l-pass-err'); valid=false; }
+  if (!valid) return;
+  setLoading('login-btn', true);
+  setTimeout(() => {
+    setLoading('login-btn', false);
+    if (email === DEMO_USER.email && pass === DEMO_USER.password) {
+      showSuccess('Welcome back, Jordan!', 'You are signed in. Redirecting to your dashboard…');
+    } else if (email !== DEMO_USER.email) {
+      showErr('l-email','l-email-err');
+      document.getElementById('l-email-err').textContent = 'No account found with this email.';
+      showToast('login-toast', 'No account found. Try demo@taskflow.app', 'error');
+    } else {
+      showErr('l-pass','l-pass-err');
+      showToast('login-toast', 'Incorrect password. Try: Demo1234!', 'error');
+    }
+  }, 1400);
+}
+
+function doSignup() {
+  const fname = document.getElementById('s-fname').value.trim();
+  const lname = document.getElementById('s-lname').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  const pass = document.getElementById('s-pass').value;
+  const confirm = document.getElementById('s-confirm').value;
+  const terms = document.getElementById('s-terms').checked;
+  let valid = true;
+  if (!fname) { showErr('s-fname','s-fname-err'); valid=false; }
+  if (!lname) { showErr('s-lname','s-lname-err'); valid=false; }
+  if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) { showErr('s-email','s-email-err'); valid=false; }
+  if (!pass || pass.length < 8) { showErr('s-pass','s-pass-err'); valid=false; }
+  if (pass !== confirm) { showErr('s-confirm','s-confirm-err'); valid=false; }
+  if (!terms) { showToast('signup-toast','Please accept the Terms of Service to continue.','error'); valid=false; }
+  if (!valid) return;
+  setLoading('signup-btn', true);
+  setTimeout(() => {
+    setLoading('signup-btn', false);
+    showSuccess(`Welcome, ${fname}!`, 'Your account has been created. Setting up your workspace…');
+  }, 1600);
+}
+
+function showSuccess(title, sub) {
+  document.getElementById('auth-forms').style.display = 'none';
+  const screen = document.getElementById('success-screen');
+  screen.style.display = 'block';
+  document.getElementById('success-title').textContent = title;
+  document.getElementById('success-sub').textContent = sub;
+}
+
+function resetToAuth() {
+  document.getElementById('auth-forms').style.display = 'block';
+  document.getElementById('success-screen').style.display = 'none';
+  switchTab('login');
+}
+
+function showForgot() {
+  showToast('login-toast', 'Password reset link sent! (demo mode)', 'success');
+}
+
+function socialAuth(provider) {
+  showToast('login-toast', `Connecting to ${provider}… (demo mode)`, 'success');
+  setTimeout(() => showSuccess(`Signed in with ${provider}!`, 'Redirecting to your dashboard…'), 1200);
+}
+</script>
+</body>
+</html>
